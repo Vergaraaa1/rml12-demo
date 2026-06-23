@@ -1,0 +1,23 @@
+@prefix : <http://example.com/test/> .
+@prefix rml: <http://semweb.mmlab.be/ns/rml#> .
+@prefix ex: <http://data.example.org/> .
+
+:LS a rml:LogicalSource .
+:LS rml:source "data.csv" .
+
+:Review a rml:AssertedTriplesMap .
+:Review rml:logicalSource :LS .
+:Review rml:subjectMap :ReviewSubject .
+:Review rml:predicateObjectMap :ReviewPO .
+
+:ReviewSubject a rml:SubjectMap .
+:ReviewSubject rml:template "http://data.example.org/review/{id}" .
+
+:ReviewPO a rml:PredicateObjectMap .
+:ReviewPO rml:predicate ex:label .
+:ReviewPO rml:objectMap :TextObject .
+
+:TextObject a rml:ObjectMap .
+:TextObject rml:reference "text" .
+:TextObject rml:language "en" .
+:TextObject rml:direction "sideways" .

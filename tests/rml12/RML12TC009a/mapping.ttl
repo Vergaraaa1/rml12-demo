@@ -1,0 +1,28 @@
+@prefix : <http://example.com/test/> .
+@prefix rml: <http://semweb.mmlab.be/ns/rml#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+
+:LS a rml:LogicalSource .
+:LS rml:source "data.csv" .
+
+:Empty a rml:AssertedTriplesMap .
+:Empty rml:logicalSource :LS .
+:Empty rml:subjectMap :EmptySubject .
+
+:EmptySubject a rml:SubjectMap .
+:EmptySubject rml:template "http://data.example.org/empty/{id}" .
+
+:Reif a rml:AssertedTriplesMap .
+:Reif rml:logicalSource :LS .
+:Reif rml:subjectMap :ReifSubject .
+:Reif rml:predicateObjectMap :ReifPO .
+
+:ReifSubject a rml:SubjectMap .
+:ReifSubject rml:template "http://data.example.org/reification/{id}" .
+
+:ReifPO a rml:PredicateObjectMap .
+:ReifPO rml:predicate rdf:reifies .
+:ReifPO rml:objectMap :EmptyTripleTerm .
+
+:EmptyTripleTerm a rml:TripleTermMap .
+:EmptyTripleTerm rml:tripleTermMap :Empty .

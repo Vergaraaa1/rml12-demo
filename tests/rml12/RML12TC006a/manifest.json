@@ -1,0 +1,8 @@
+{
+  "id": "RML12TC006a",
+  "title": "Invalid direction",
+  "description": "Tests that rml:direction rejects values other than ltr and rtl.",
+  "mapping": "mapping.ttl",
+  "expected": "output.nt",
+  "expect_error": true
+}

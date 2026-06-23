@@ -1,0 +1,8 @@
+{
+  "id": "RML12TC001a",
+  "title": "Asserted reifying triple with one CSV source",
+  "description": "Tests generation of an asserted base triple and an rdf:reifies triple term.",
+  "mapping": "mapping.ttl",
+  "expected": "output.nt",
+  "expect_error": false
+}

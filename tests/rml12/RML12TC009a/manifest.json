@@ -1,0 +1,8 @@
+{
+  "id": "RML12TC009a",
+  "title": "TripleTermMap pointing to map with no predicate-object maps",
+  "description": "Tests that a triple term target with no predicate-object maps generates no triple term statement.",
+  "mapping": "mapping.ttl",
+  "expected": "output.nt",
+  "expect_error": false
+}

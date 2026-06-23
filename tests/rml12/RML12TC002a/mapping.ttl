@@ -1,0 +1,39 @@
+@prefix : <http://example.com/test/> .
+@prefix rml: <http://semweb.mmlab.be/ns/rml#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix ex: <http://data.example.org/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:LS a rml:LogicalSource .
+:LS rml:source "data.csv" .
+
+:Score a rml:NonAssertedTriplesMap .
+:Score rml:logicalSource :LS .
+:Score rml:subjectMap :ScoreSubject .
+:Score rml:predicateObjectMap :ScorePO .
+
+:ScoreSubject a rml:SubjectMap .
+:ScoreSubject rml:template "http://data.example.org/film/{id}" .
+
+:ScorePO a rml:PredicateObjectMap .
+:ScorePO rml:predicate ex:score .
+:ScorePO rml:objectMap :ScoreObject .
+
+:ScoreObject a rml:ObjectMap .
+:ScoreObject rml:reference "score" .
+:ScoreObject rml:datatype xsd:decimal .
+
+:Reif a rml:AssertedTriplesMap .
+:Reif rml:logicalSource :LS .
+:Reif rml:subjectMap :ReifSubject .
+:Reif rml:predicateObjectMap :ReifPO .
+
+:ReifSubject a rml:SubjectMap .
+:ReifSubject rml:template "http://data.example.org/reification/{id}" .
+
+:ReifPO a rml:PredicateObjectMap .
+:ReifPO rml:predicate rdf:reifies .
+:ReifPO rml:objectMap :ScoreTripleTerm .
+
+:ScoreTripleTerm a rml:TripleTermMap .
+:ScoreTripleTerm rml:tripleTermMap :Score .

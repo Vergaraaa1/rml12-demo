@@ -1,0 +1,8 @@
+{
+  "id": "RML12TC008a",
+  "title": "Cycle in tripleTermMap references",
+  "description": "Tests detection of a cycle in the rml:tripleTermMap reference graph.",
+  "mapping": "mapping.ttl",
+  "expected": "output.nt",
+  "expect_error": true
+}

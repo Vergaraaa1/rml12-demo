@@ -1,0 +1,31 @@
+@prefix : <http://example.com/test/> .
+@prefix rml: <http://semweb.mmlab.be/ns/rml#> .
+@prefix ex: <http://data.example.org/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:LS a rml:LogicalSource .
+:LS rml:path "data.csv" .
+
+:Score a rml:AssertedTriplesMap .
+:Score rml:logicalSource :LS .
+:Score rml:subjectMap :ScoreSubject .
+:Score rml:predicateObjectMap :ScorePO .
+
+:ScoreSubject a rml:SubjectMap .
+:ScoreSubject rml:template "http://data.example.org/film/{id}" .
+
+:ScorePO a rml:PredicateObjectMap .
+:ScorePO rml:predicate ex:score .
+:ScorePO rml:objectMap :ScoreObject .
+
+:ScoreObject a rml:ObjectMap .
+:ScoreObject rml:reference "score" .
+:ScoreObject rml:datatype xsd:decimal .
+
+:Reif a rml:AssertedTriplesMap .
+:Reif rml:logicalSource :LS .
+:Reif rml:subjectMap :ReifSubject .
+:Reif rml:reifyingMap :Score .
+
+:ReifSubject a rml:SubjectMap .
+:ReifSubject rml:template "http://data.example.org/reification/{id}" .

@@ -1,0 +1,8 @@
+{
+  "id": "RML12TC003a",
+  "title": "Reifying map shortcut",
+  "description": "Tests rml:reifyingMap as a shortcut for generating rdf:reifies.",
+  "mapping": "mapping.ttl",
+  "expected": "output.nt",
+  "expect_error": false
+}

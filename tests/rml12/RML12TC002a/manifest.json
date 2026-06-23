@@ -1,0 +1,8 @@
+{
+  "id": "RML12TC002a",
+  "title": "Non-asserted base triple used as triple term",
+  "description": "Tests that a non-asserted triples map can feed rdf:reifies without emitting the base triple.",
+  "mapping": "mapping.ttl",
+  "expected": "output.nt",
+  "expect_error": false
+}

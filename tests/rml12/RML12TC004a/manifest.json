@@ -1,0 +1,8 @@
+{
+  "id": "RML12TC004a",
+  "title": "Directional language-tagged string ltr",
+  "description": "Tests serialization of a left-to-right directional language-tagged literal.",
+  "mapping": "mapping.ttl",
+  "expected": "output.nt",
+  "expect_error": false
+}

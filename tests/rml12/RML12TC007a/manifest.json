@@ -1,0 +1,8 @@
+{
+  "id": "RML12TC007a",
+  "title": "Direction without language",
+  "description": "Tests that rml:direction requires rml:language or rml:languageMap.",
+  "mapping": "mapping.ttl",
+  "expected": "output.nt",
+  "expect_error": true
+}
