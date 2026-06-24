@@ -19,11 +19,6 @@ From this directory:
 py run_rml12_tests.py
 ```
 
-If Python is available as `python` instead:
-
-```powershell
-python run_rml12_tests.py
-```
 
 ## Run One Test
 
