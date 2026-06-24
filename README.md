@@ -1,13 +1,15 @@
 # RML 1.2 Mini Demo
 
-This mini-project is an academic proof of concept for a deliberately small
-subset of RML 1.2.  It reads CSV logical sources, applies simple RML-like
-Turtle mappings, and serializes RDF 1.2-style statements including triple
-terms and directional language-tagged strings.
+This mini-project targets specific constructs introduced by RML 1.2, especially
+triple terms, reifying triples with `rdf:reifies`, asserted and non-asserted
+triples maps, directional language-tagged strings, and validation rules for
+these features.  It reads CSV logical sources, applies simple RML-like Turtle
+mappings, and serializes RDF 1.2-style statements.
 
-The folder layout is inspired by Morph-KGC's `test/rml-star` style: each test
-case lives in its own directory with `data.csv`, `mapping.ttl`, `output.nt`,
-and `manifest.json`.
+The folder layout follows the general organization of RML-star test cases:
+each test case lives in its own directory with `data.csv`, `mapping.ttl`,
+`output.nt`, and `manifest.json`.  See the RML-star test-case reference:
+https://doi.org/10.5281/zenodo.6518802
 
 ## Run All Tests
 
@@ -28,6 +30,20 @@ python run_rml12_tests.py
 ```powershell
 py run_rml12_tests.py RML12TC001a
 ```
+
+## Test Cases
+
+| Test case | Type | Description | Expected result |
+| --- | --- | --- | --- |
+| `RML12TC001a` | Positive | Asserted base triple plus explicit `rdf:reifies` triple-term object. | Emits the asserted score triple and the reification triple. |
+| `RML12TC002a` | Positive | Non-asserted base triple used only through a `rml:TripleTermMap`. | Emits only the reification triple; the base score triple is not asserted. |
+| `RML12TC003a` | Positive | `rml:reifyingMap` shortcut on a map sharing the same logical source. | Emits the asserted score triple and generated `rdf:reifies` statement. |
+| `RML12TC004a` | Positive | Directional language-tagged string with fixed `rml:language "en"` and `rml:direction "ltr"`. | Emits a literal serialized as `"Hello"@en--ltr`. |
+| `RML12TC005a` | Positive | Directional language-tagged string using `rml:languageMap` and `rml:directionMap`. | Emits a literal serialized as `"مرحبا"@ar--rtl`. |
+| `RML12TC006a` | Expected error | Invalid `rml:direction` value. | Fails validation because the direction is neither `ltr` nor `rtl`. |
+| `RML12TC007a` | Expected error | Direction is present without a language tag or language map. | Fails validation because directional literals require language. |
+| `RML12TC008a` | Expected error | Cycle in the `rml:tripleTermMap` reference graph. | Fails validation before materialization. |
+| `RML12TC009a` | Positive edge case | `rml:TripleTermMap` points to a triples map with no predicate-object maps. | Generates no triple term and therefore no output statement. |
 
 ## What It Demonstrates
 
