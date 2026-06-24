@@ -26,19 +26,21 @@ py run_rml12_tests.py
 py run_rml12_tests.py RML12TC001a
 ```
 
-## Test Cases
+## Test cases
 
-| Test case | Type | Description | Expected result |
-| --- | --- | --- | --- |
-| `RML12TC001a` | Positive | Asserted base triple plus explicit `rdf:reifies` triple-term object. | Emits the asserted score triple and the reification triple. |
-| `RML12TC002a` | Positive | Non-asserted base triple used only through a `rml:TripleTermMap`. | Emits only the reification triple; the base score triple is not asserted. |
-| `RML12TC003a` | Positive | `rml:reifyingMap` shortcut on a map sharing the same logical source. | Emits the asserted score triple and generated `rdf:reifies` statement. |
-| `RML12TC004a` | Positive | Directional language-tagged string with fixed `rml:language "en"` and `rml:direction "ltr"`. | Emits a literal serialized as `"Hello"@en--ltr`. |
-| `RML12TC005a` | Positive | Directional language-tagged string using `rml:languageMap` and `rml:directionMap`. | Emits a literal serialized as `"مرحبا"@ar--rtl`. |
-| `RML12TC006a` | Expected error | Invalid `rml:direction` value. | Fails validation because the direction is neither `ltr` nor `rtl`. |
-| `RML12TC007a` | Expected error | Direction is present without a language tag or language map. | Fails validation because directional literals require language. |
-| `RML12TC008a` | Expected error | Cycle in the `rml:tripleTermMap` reference graph. | Fails validation before materialization. |
-| `RML12TC009a` | Positive edge case | `rml:TripleTermMap` points to a triples map with no predicate-object maps. | Generates no triple term and therefore no output statement. |
+The following table summarizes the initial RML 1.2 test cases included in this proof of concept. The structure follows the style of existing RML-related test case descriptions, listing the test identifier, the behavior being tested, the RML 1.2 construct involved, and the expected outcome.
+
+| Test case | Description | RML 1.2 construct | Expected result |
+|---|---|---|---|
+| `RML12TC001a` | Generates an asserted base triple and reifies it using an explicit `rdf:reifies` predicate-object map. | `rml:AssertedTriplesMap`, `rml:TripleTermMap`, `rml:tripleTermMap` | Emits both the asserted score triple and the reification triple. |
+| `RML12TC002a` | Generates a non-asserted base triple that is only used as a triple term. | `rml:NonAssertedTriplesMap`, `rml:TripleTermMap` | Emits the reification triple, but does not assert the base score triple. |
+| `RML12TC003a` | Uses `rml:reifyingMap` as a shortcut for producing a reifying triple. | `rml:reifyingMap` | Emits the asserted score triple and the generated `rdf:reifies` statement. |
+| `RML12TC004a` | Generates a directional language-tagged string with a fixed language and left-to-right direction. | `rml:language`, `rml:direction` | Emits a literal serialized as `"Hello"@en--ltr`. |
+| `RML12TC005a` | Generates a directional language-tagged string using language and direction maps. | `rml:languageMap`, `rml:directionMap` | Emits a literal serialized as `"مرحبا"@ar--rtl`. |
+| `RML12TC006a` | Tests an invalid direction value. | `rml:direction` validation | Raises an expected error because the direction is neither `ltr` nor `rtl`. |
+| `RML12TC007a` | Tests a direction value without an associated language tag. | `rml:direction` / `rml:language` validation | Raises an expected error because directional literals require a language tag. |
+| `RML12TC008a` | Tests a cyclic dependency between triple-term maps. | `rml:tripleTermMap` acyclicity validation | Raises an expected error before materialization. |
+| `RML12TC009a` | Tests a triple-term map pointing to a triples map with no predicate-object maps. | `rml:TripleTermMap` empty target behavior | Generates no triple term and therefore no output statement. |
 
 ## What It Demonstrates
 
