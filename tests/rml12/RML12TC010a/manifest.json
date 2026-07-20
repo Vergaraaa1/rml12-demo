@@ -1,0 +1,8 @@
+{
+  "id": "RML12TC010a",
+  "title": "Nested triple term map object",
+  "description": "Tests generation of a triple term that contains another triple term as its object.",
+  "mapping": "mapping.ttl",
+  "expected": "output.nt",
+  "expect_error": false
+}

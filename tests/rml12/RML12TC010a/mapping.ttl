@@ -1,0 +1,63 @@
+@prefix : <http://example.com/test/> .
+@prefix rml: <http://semweb.mmlab.be/ns/rml#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix ex: <http://data.example.org/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:LS a rml:LogicalSource .
+:LS rml:source "data.csv" .
+
+:FilmScore a rml:AssertedTriplesMap .
+:FilmScore rml:logicalSource :LS .
+:FilmScore rml:subjectMap :FilmSubject .
+:FilmScore rml:predicateObjectMap :FilmScorePO .
+
+:FilmSubject a rml:SubjectMap .
+:FilmSubject rml:template "http://data.example.org/film/{id}" .
+
+:FilmScorePO a rml:PredicateObjectMap .
+:FilmScorePO rml:predicate ex:score .
+:FilmScorePO rml:objectMap :ScoreObject .
+
+:ScoreObject a rml:ObjectMap .
+:ScoreObject rml:reference "score" .
+:ScoreObject rml:datatype xsd:decimal .
+
+:ReviewAbout a rml:AssertedTriplesMap .
+:ReviewAbout rml:logicalSource :LS .
+:ReviewAbout rml:subjectMap :ReviewSubject .
+:ReviewAbout rml:predicateObjectMap :ReviewAboutPO .
+
+:ReviewSubject a rml:SubjectMap .
+:ReviewSubject rml:template "http://data.example.org/review/{id}" .
+
+:ReviewAboutPO a rml:PredicateObjectMap .
+:ReviewAboutPO rml:predicate ex:about .
+:ReviewAboutPO rml:objectMap :InnerTripleTerm .
+
+:InnerTripleTerm a rml:TripleTermMap .
+:InnerTripleTerm rml:tripleTermMap :FilmScore .
+
+:Reification a rml:AssertedTriplesMap .
+:Reification rml:logicalSource :LS .
+:Reification rml:subjectMap :ReificationSubject .
+:Reification rml:predicateObjectMap :ReifiesOuterPO .
+:Reification rml:predicateObjectMap :SourcePO .
+
+:ReificationSubject a rml:SubjectMap .
+:ReificationSubject rml:template "r{id}" .
+:ReificationSubject rml:termType rml:BlankNode .
+
+:ReifiesOuterPO a rml:PredicateObjectMap .
+:ReifiesOuterPO rml:predicate rdf:reifies .
+:ReifiesOuterPO rml:objectMap :OuterTripleTerm .
+
+:OuterTripleTerm a rml:TripleTermMap .
+:OuterTripleTerm rml:tripleTermMap :ReviewAbout .
+
+:SourcePO a rml:PredicateObjectMap .
+:SourcePO rml:predicate ex:source .
+:SourcePO rml:objectMap :SourceObject .
+
+:SourceObject a rml:ObjectMap .
+:SourceObject rml:reference "source" .

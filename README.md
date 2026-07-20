@@ -28,7 +28,7 @@ py run_rml12_tests.py RML12TC001a
 
 ## Test cases
 
-The following table summarizes the initial RML 1.2 test cases included in this proof of concept. The structure follows the style of existing RML-related test case descriptions, listing the test identifier, the behavior being tested, the RML 1.2 construct involved, and the expected outcome.
+The following table summarizes the ten initial RML 1.2 test cases included in this proof of concept. The structure follows the style of existing RML-related test case descriptions, listing the test identifier, the behavior being tested, the RML 1.2 construct involved, and the expected outcome.
 
 | Test case | Description | RML 1.2 construct | Expected result |
 |---|---|---|---|
@@ -41,6 +41,7 @@ The following table summarizes the initial RML 1.2 test cases included in this p
 | `RML12TC007a` | Tests a direction value without an associated language tag. | `rml:direction` / `rml:language` validation | Raises an expected error because directional literals require a language tag. |
 | `RML12TC008a` | Tests a cyclic dependency between triple-term maps. | `rml:tripleTermMap` acyclicity validation | Raises an expected error before materialization. |
 | `RML12TC009a` | Tests a triple-term map pointing to a triples map with no predicate-object maps. | `rml:TripleTermMap` empty target behavior | Generates no triple term and therefore no output statement. |
+| `RML12TC010a` | Tests a nested triple term map where one generated triple term contains another triple term as its object. | `rml:TripleTermMap` nested object behavior | Emits the inner score triple, the outer review-about triple, and a reification triple for the outer triple term. |
 
 ## What It Demonstrates
 
@@ -49,6 +50,8 @@ The following table summarizes the initial RML 1.2 test cases included in this p
   its base triple.
 - `rml:TripleTermMap` creates RDF 1.2 triple terms such as
   `<<( <s> <p> "o" )>>`.
+- Nested `rml:TripleTermMap` references can create triple terms whose object is
+  another triple term.
 - `rdf:reifies` can point at generated triple terms.
 - `rml:reifyingMap` works as a shortcut when both maps use the same CSV source.
 - Directional language-tagged strings are serialized as `"text"@en--ltr` or
