@@ -2,35 +2,30 @@
 @prefix rml: <http://semweb.mmlab.be/ns/rml#> .
 @prefix ex: <http://data.example.org/> .
 
-:LS a rml:LogicalSource .
-:LS rml:source "data.csv" .
+:MapA a rml:TriplesMap ;
+    rml:logicalSource [
+        rml:source "data.csv"
+    ] ;
+    rml:subjectMap [
+        rml:template "http://data.example.org/a/{id}"
+    ] ;
+    rml:predicateObjectMap [
+        rml:predicate ex:pointsTo ;
+        rml:objectMap [
+            rml:tripleTermMap :MapB
+        ]
+    ] .
 
-:MapA a rml:AssertedTriplesMap .
-:MapA rml:logicalSource :LS .
-:MapA rml:subjectMap :SubjectA .
-:MapA rml:predicateObjectMap :POA .
-
-:SubjectA a rml:SubjectMap .
-:SubjectA rml:template "http://data.example.org/a/{id}" .
-
-:POA a rml:PredicateObjectMap .
-:POA rml:predicate ex:pointsTo .
-:POA rml:objectMap :TripleB .
-
-:TripleB a rml:TripleTermMap .
-:TripleB rml:tripleTermMap :MapB .
-
-:MapB a rml:AssertedTriplesMap .
-:MapB rml:logicalSource :LS .
-:MapB rml:subjectMap :SubjectB .
-:MapB rml:predicateObjectMap :POB .
-
-:SubjectB a rml:SubjectMap .
-:SubjectB rml:template "http://data.example.org/b/{id}" .
-
-:POB a rml:PredicateObjectMap .
-:POB rml:predicate ex:pointsTo .
-:POB rml:objectMap :TripleA .
-
-:TripleA a rml:TripleTermMap .
-:TripleA rml:tripleTermMap :MapA .
+:MapB a rml:TriplesMap ;
+    rml:logicalSource [
+        rml:source "data.csv"
+    ] ;
+    rml:subjectMap [
+        rml:template "http://data.example.org/b/{id}"
+    ] ;
+    rml:predicateObjectMap [
+        rml:predicate ex:pointsTo ;
+        rml:objectMap [
+            rml:tripleTermMap :MapA
+        ]
+    ] .

@@ -128,49 +128,126 @@ def _parse_simple_turtle(path: Path) -> list[tuple[str, str, str]]:
 
     Supported:
     - @prefix declarations
-    - one triple per line ending in "."
+    - semicolon and comma abbreviations
+    - blank node property lists
     - prefixed names, absolute IRIs, quoted strings, and "a"
     """
 
     prefixes: dict[str, str] = {}
     triples: list[tuple[str, str, str]] = []
+    blank_counter = 0
 
-    for raw_line in path.read_text(encoding="utf-8").splitlines():
-        line = raw_line.strip()
-        if not line or line.startswith("#"):
-            continue
+    text = _strip_turtle_comments(path.read_text(encoding="utf-8"))
+    prefix_pattern = re.compile(r"@prefix\s+([^:]*):\s+<([^>]+)>\s*\.", re.MULTILINE)
+    for match in prefix_pattern.finditer(text):
+        prefixes[match.group(1)] = match.group(2)
+    text = prefix_pattern.sub("", text)
 
-        if line.startswith("@prefix"):
-            match = re.fullmatch(r"@prefix\s+([^:]*):\s+<([^>]+)>\s*\.", line)
-            if not match:
-                raise RML12Error(f"Unsupported prefix declaration: {line}")
-            prefixes[match.group(1)] = match.group(2)
-            continue
+    tokens = _tokenize_turtle(text)
+    index = 0
 
-        if not line.endswith("."):
-            raise RML12Error(f"Expected one complete Turtle triple per line: {line}")
+    def new_blank_node() -> str:
+        nonlocal blank_counter
+        blank_counter += 1
+        return f"_:b{blank_counter}"
 
-        tokens = _split_turtle_line(line[:-1].strip())
-        if len(tokens) != 3:
-            raise RML12Error(f"Expected subject predicate object triple: {line}")
+    def peek() -> str | None:
+        return tokens[index] if index < len(tokens) else None
 
-        subject, predicate, obj = tokens
-        triples.append(
-            (
-                _expand_token(subject, prefixes),
-                RDF_TYPE if predicate == "a" else _expand_token(predicate, prefixes),
-                _expand_token(obj, prefixes),
-            )
-        )
+    def take(expected: str | None = None) -> str:
+        nonlocal index
+        if index >= len(tokens):
+            raise RML12Error("Unexpected end of Turtle mapping")
+        token = tokens[index]
+        if expected is not None and token != expected:
+            raise RML12Error(f"Expected {expected!r}, found {token!r}")
+        index += 1
+        return token
+
+    def parse_predicate() -> str:
+        token = take()
+        return RDF_TYPE if token == "a" else _expand_token(token, prefixes)
+
+    def parse_object() -> str:
+        if peek() == "[":
+            return parse_blank_node()
+        return _expand_token(take(), prefixes)
+
+    def parse_object_list(subject: str, predicate: str) -> None:
+        while True:
+            triples.append((subject, predicate, parse_object()))
+            if peek() != ",":
+                return
+            take(",")
+
+    def parse_predicate_object_list(subject: str) -> None:
+        while peek() not in {None, "]", "."}:
+            predicate = parse_predicate()
+            parse_object_list(subject, predicate)
+            if peek() != ";":
+                return
+            while peek() == ";":
+                take(";")
+
+    def parse_blank_node() -> str:
+        node = new_blank_node()
+        take("[")
+        parse_predicate_object_list(node)
+        take("]")
+        return node
+
+    while index < len(tokens):
+        subject = parse_object()
+        parse_predicate_object_list(subject)
+        take(".")
 
     return triples
 
 
-def _split_turtle_line(line: str) -> list[str]:
-    """Split a simple Turtle triple while preserving quoted string objects."""
+def _strip_turtle_comments(text: str) -> str:
+    """Remove comments while preserving text inside strings and IRIs."""
 
-    tokens = re.findall(r'"(?:\\.|[^"\\])*"|<[^>]*>|\S+', line)
-    return tokens
+    output: list[str] = []
+    in_string = False
+    in_iri = False
+    escaped = False
+
+    for char in text:
+        if in_string:
+            output.append(char)
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+            continue
+
+        if in_iri:
+            output.append(char)
+            if char == ">":
+                in_iri = False
+            continue
+
+        if char == '"':
+            in_string = True
+            output.append(char)
+        elif char == "<":
+            in_iri = True
+            output.append(char)
+        elif char == "#":
+            output.append("\n")
+        else:
+            output.append(char)
+
+    return "".join(output)
+
+
+def _tokenize_turtle(text: str) -> list[str]:
+    """Tokenize the readable Turtle subset used by these fixtures."""
+
+    token_pattern = re.compile(r'"(?:\\.|[^"\\])*"|<[^>]*>|[\[\];,.]|[^\s\[\];,.]+')
+    return token_pattern.findall(text)
 
 
 def _expand_token(token: str, prefixes: dict[str, str]) -> str:
@@ -220,7 +297,19 @@ def _build_model(
                 elif predicate == f"{RML}reifyingMap":
                     triples_map.reifying_map = obj
 
-        if f"{RML}SubjectMap" in types or f"{RML}ObjectMap" in types or f"{RML}TripleTermMap" in types:
+        term_map_nodes = {
+            obj
+            for props_for_subject in by_subject.values()
+            for predicate, obj in props_for_subject
+            if predicate in {f"{RML}subjectMap", f"{RML}objectMap"}
+        }
+        term_map_nodes.update(
+            subject
+            for subject, props_for_subject in by_subject.items()
+            if any(predicate == f"{RML}tripleTermMap" for predicate, _ in props_for_subject)
+        )
+
+        if subject in term_map_nodes or f"{RML}SubjectMap" in types or f"{RML}ObjectMap" in types or f"{RML}TripleTermMap" in types:
             term_map = term_maps.setdefault(subject, TermMap(node=subject))
             for predicate, obj in props:
                 if predicate == f"{RML}constant":
@@ -248,7 +337,14 @@ def _build_model(
                     term_map.join_child = join_props.get(f"{RML}child")
                     term_map.join_parent = join_props.get(f"{RML}parent")
 
-        if f"{RML}PredicateObjectMap" in types:
+        pomap_nodes = {
+            obj
+            for props_for_subject in by_subject.values()
+            for predicate, obj in props_for_subject
+            if predicate == f"{RML}predicateObjectMap"
+        }
+
+        if subject in pomap_nodes or f"{RML}PredicateObjectMap" in types:
             pomap = pomaps.setdefault(subject, PredicateObjectMap(node=subject))
             for predicate, obj in props:
                 if predicate == f"{RML}predicate":

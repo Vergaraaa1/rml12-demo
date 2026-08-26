@@ -1,8 +1,9 @@
 # RML 1.2 Mini Demo
 
 This mini-project targets specific constructs introduced by RML 1.2, especially
-triple terms, reifying triples with `rdf:reifies`, asserted and non-asserted
-triples maps, directional language-tagged strings, and validation rules for
+triple terms, reifying triples with `rdf:reifies`, default asserted
+`rml:TriplesMap` mappings, non-asserted triples maps, directional
+language-tagged strings, and validation rules for
 these features.  It reads CSV logical sources, applies simple RML-like Turtle
 mappings, and serializes RDF 1.2-style statements.
 
@@ -32,7 +33,7 @@ The following table summarizes the ten initial RML 1.2 test cases included in th
 
 | Test case | Description | RML 1.2 construct | Expected result |
 |---|---|---|---|
-| `RML12TC001a` | Generates an asserted base triple and reifies it using an explicit `rdf:reifies` predicate-object map. | `rml:AssertedTriplesMap`, `rml:TripleTermMap`, `rml:tripleTermMap` | Emits both the asserted score triple and the reification triple. |
+| `RML12TC001a` | Generates an asserted base triple and reifies it using an explicit `rdf:reifies` predicate-object map. | `rml:TriplesMap`, `rml:TripleTermMap`, `rml:tripleTermMap` | Emits both the asserted score triple and the reification triple. |
 | `RML12TC002a` | Generates a non-asserted base triple that is only used as a triple term. | `rml:NonAssertedTriplesMap`, `rml:TripleTermMap` | Emits the reification triple, but does not assert the base score triple. |
 | `RML12TC003a` | Uses `rml:reifyingMap` as a shortcut for producing a reifying triple. | `rml:reifyingMap` | Emits the asserted score triple and the generated `rdf:reifies` statement. |
 | `RML12TC004a` | Generates a directional language-tagged string with a fixed language and left-to-right direction. | `rml:language`, `rml:direction` | Emits a literal serialized as `"Hello"@en--ltr`. |
@@ -45,7 +46,7 @@ The following table summarizes the ten initial RML 1.2 test cases included in th
 
 ## What It Demonstrates
 
-- `rml:AssertedTriplesMap` emits ordinary RDF statements.
+- `rml:TriplesMap` emits ordinary asserted RDF statements by default.
 - `rml:NonAssertedTriplesMap` can be used as a triple term without asserting
   its base triple.
 - `rml:TripleTermMap` creates RDF 1.2 triple terms such as
@@ -64,7 +65,6 @@ The following table summarizes the ten initial RML 1.2 test cases included in th
 The engine supports just enough mapping vocabulary for the tests:
 
 - `rml:TriplesMap`
-- `rml:AssertedTriplesMap`
 - `rml:NonAssertedTriplesMap`
 - `rml:logicalSource`
 - `rml:source` / `rml:path`
